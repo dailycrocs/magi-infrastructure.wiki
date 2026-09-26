@@ -3,6 +3,13 @@
 This page records dated progress on the MAGI Infrastructure project, including
 what was worked on, what happened, and decisions that were made.
 
+### September 25, 2026
+- Completed the initial MAGI hardware inventory.
+- Documented MELCHIOR, BALTHASAR, CASPER, and DOGMA.
+- Recorded verified hardware specifications, current operating systems, condition, and known limitations.
+- Identified a BIOS/RTC warning on BALTHASAR for later follow-up.
+- Confirmed DOGMA boots successfully into Proxmox VE, while its UEFI Setup Utility is password-protected.
+
 ## September 23, 2026
 
 The initial MAGI project-management structure has been established. The
