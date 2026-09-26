@@ -73,6 +73,64 @@ DNS filtering using Pi-hole.
 Keeping this service on separate physical hardware reduces its dependence on
 the main virtualization hosts.
 
+## Firewall Platform Comparison
+
+MAGI requires a firewall platform that can support network segmentation,
+secure remote access, centralized administration, and future security
+monitoring while remaining manageable in a small homelab environment.
+
+### MAGI Requirements
+
+The firewall platform should support:
+
+- VLAN-based network segmentation
+- VPN-based remote administration
+- IDS/IPS capabilities
+- Web-based administration
+- Compatibility with managed switches
+- Support for additional packages or plugins
+- Operation on the available x86-64 MAGI hardware
+- Documentation suitable for troubleshooting and continued learning
+
+### pfSense
+
+pfSense supports VLAN-based segmentation and multiple VPN technologies,
+including WireGuard through its package system. It can also provide IDS/IPS
+capabilities through packages such as Suricata.
+
+pfSense is widely used as a firewall and routing platform and provides a
+web-based management interface suitable for a homelab environment.
+
+### OPNsense
+
+OPNsense also supports VLAN-based segmentation and multiple VPN technologies,
+including WireGuard. Its intrusion detection and prevention functionality is
+based on Suricata.
+
+OPNsense provides a web-based management interface and a plugin system for
+adding additional functionality.
+
+### Current Comparison
+
+Both pfSense and OPNsense satisfy the major functional requirements currently
+identified for MAGI. Both can provide VLAN segmentation, VPN connectivity,
+firewall rules, and IDS/IPS capabilities.
+
+The primary hardware concern is not processor, memory, or storage capacity.
+The current OptiPlex systems have only one onboard Ethernet interface, so the
+final firewall design must determine whether an additional network interface
+will be installed or whether VLAN trunking will be used.
+
+### Preliminary Decision
+
+The final firewall platform selection is deferred until the managed switch
+requirements and initial MAGI network architecture are defined.
+
+At this stage, both pfSense and OPNsense remain viable candidates. The final
+decision will consider the physical interface design, VLAN architecture,
+management workflow, and the requirements identified during the next design
+steps.
+
 ## Decisions To Be Documented
 
 Future entries will record decisions such as:
