@@ -10,6 +10,10 @@ what was worked on, what happened, and decisions that were made.
 - Identified a BIOS/RTC warning on BALTHASAR for later follow-up.
 - Confirmed DOGMA boots successfully into Proxmox VE, while its UEFI Setup Utility is password-protected.
 
+- Assigned preliminary roles for MELCHIOR, BALTHASAR, CASPER, DOGMA, and the planned Raspberry Pi.
+- Kept the role assignments intentionally flexible so they can be refined as the firewall, virtualization, monitoring, and network architecture are developed.
+- Documented the role reasoning on the Wiki Design page.
+
 ## September 23, 2026
 
 The initial MAGI project-management structure has been established. The
