@@ -4,6 +4,11 @@ This page records dated progress on the MAGI Infrastructure project, including
 what was worked on, what happened, and decisions that were made.
 
 ### September 25, 2026
+- Compared pfSense and OPNsense against MAGI firewall requirements.
+- Confirmed that both platforms support the major features needed for MAGI, including VLAN segmentation, VPN connectivity, web-based administration, and IDS/IPS capabilities.
+- Deferred the final firewall platform selection until the managed switch requirements and initial network architecture are defined.
+- Documented the comparison and decision rationale on the Wiki Design page.
+
 - Completed the initial MAGI hardware inventory.
 - Documented MELCHIOR, BALTHASAR, CASPER, and DOGMA.
 - Recorded verified hardware specifications, current operating systems, condition, and known limitations.
@@ -16,15 +21,15 @@ what was worked on, what happened, and decisions that were made.
 
 ### September 23, 2026
 
-The initial MAGI project-management structure has been established. The
+- The initial MAGI project-management structure has been established. The
 repository structure, research and bibliography workflow, LaTeX paper template,
 and project research question and scope have been completed and merged into
 `main`.
 
-The working research question now defines MAGI as a modular cybersecurity
+- The working research question now defines MAGI as a modular cybersecurity
 homelab that will combine network segmentation, virtualization, centralized
 security monitoring, secure remote administration, isolated security testing,
 and selective automation while remaining manageable by a single administrator.
 
-The next phase of the current milestone will document the available MAGI
+- The next phase of the current milestone will document the available MAGI
 hardware and begin defining preliminary system roles and architecture.
