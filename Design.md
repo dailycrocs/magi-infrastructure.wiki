@@ -131,13 +131,59 @@ decision will consider the physical interface design, VLAN architecture,
 management workflow, and the requirements identified during the next design
 steps.
 
+## Managed PoE Switch Requirements
+
+MAGI requires a managed Ethernet switch that can support network segmentation,
+future expansion, and powered network devices while remaining practical for a
+small homelab environment.
+
+### Required Features
+
+The managed switch should support:
+
+- IEEE 802.1Q VLAN tagging
+- Managed configuration through a web interface or similar management method
+- Gigabit Ethernet on access ports
+- Trunk ports for carrying multiple VLANs between network devices
+- Port-based VLAN assignment
+- PoE capability for devices such as cameras or other powered endpoints
+- Enough ports for the current MAGI systems with room for future expansion
+- Port status and traffic monitoring
+- Reliable operation in a small homelab environment
+- Front-facing Ethernet ports for easier physical access and cable management
+- Compatibility with the planned Raspberry Pi and other MAGI infrastructure
+
+### Preferred Features
+
+The following features are preferred but are not currently required:
+
+- PoE+ support
+- At least 8 managed Ethernet ports
+- More than 8 ports if cost remains reasonable
+- Fanless or low-noise operation
+- Link aggregation support
+- Port mirroring for future monitoring and IDS testing
+- SNMP support for centralized monitoring
+
+### Current Design Considerations
+
+The switch will play an important role in MAGI's network segmentation design.
+It will need to support VLAN trunks between the firewall, virtualization
+systems, and other infrastructure devices.
+
+PoE support is included to allow future powered devices, such as network
+cameras, to be added without requiring separate power adapters.
+
+The exact switch model has not yet been selected. Product selection will be
+performed after the architecture and VLAN requirements are further defined.
+
 ## Decisions To Be Documented
 
 Future entries will record decisions such as:
 
 - Refining hardware roles as the architecture develops
 - Firewall platform selection
-- Managed switch requirements
+- Managed switch model selection
 - Network segmentation and VLAN design
 - Virtualization architecture
 - Security monitoring architecture
