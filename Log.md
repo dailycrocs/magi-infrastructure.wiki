@@ -14,7 +14,7 @@ what was worked on, what happened, and decisions that were made.
 - Kept the role assignments intentionally flexible so they can be refined as the firewall, virtualization, monitoring, and network architecture are developed.
 - Documented the role reasoning on the Wiki Design page.
 
-## September 23, 2026
+### September 23, 2026
 
 The initial MAGI project-management structure has been established. The
 repository structure, research and bibliography workflow, LaTeX paper template,
