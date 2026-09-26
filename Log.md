@@ -4,6 +4,12 @@ This page records dated progress on the MAGI Infrastructure project, including
 what was worked on, what happened, and decisions that were made.
 
 ### September 25, 2026
+- Defined the managed PoE switch requirements for MAGI.
+- Identified required features including IEEE 802.1Q VLAN support, Gigabit Ethernet, managed configuration, trunking, port-based VLAN assignment, PoE capability, and room for future expansion.
+- Identified preferred features including PoE+, low-noise operation, link aggregation, port mirroring, and SNMP support.
+- Deferred selection of a specific switch model until the network architecture and VLAN requirements are further defined.
+- Documented the switch requirements and design considerations on the Wiki Design page.
+
 - Compared pfSense and OPNsense against MAGI firewall requirements.
 - Confirmed that both platforms support the major features needed for MAGI, including VLAN segmentation, VPN connectivity, web-based administration, and IDS/IPS capabilities.
 - Deferred the final firewall platform selection until the managed switch requirements and initial network architecture are defined.
