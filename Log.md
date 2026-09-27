@@ -3,6 +3,20 @@
 This page records dated progress on the MAGI Infrastructure project, including
 what was worked on, what happened, and decisions that were made.
 
+### September 27, 2026
+
+- Completed Issue #6 and merged the initial MAGI architecture into `main`.
+- Created the initial high-level architecture diagram showing the planned path from the ISP gateway to a dedicated multi-NIC firewall appliance, managed PoE switch, and the major MAGI systems.
+- Updated the architecture to use MELCHIOR as a network security / sensor node instead of the primary firewall candidate.
+- Defined BALTHASAR and CASPER as the primary and secondary Proxmox virtualization systems.
+- Defined DOGMA as a dedicated management and monitoring node.
+- Added two planned Raspberry Pi 5 systems, ADAM and LILITH, for primary and secondary Pi-hole / DNS services.
+- Added GEHIRN as a planned future GPU / AI node for local AI-assisted security and administrative tasks.
+- Documented that the existing router may be reused as a wireless access point, with a dedicated PoE access point remaining a future option.
+- Completed Issue #10 and updated the hardware inventory to reflect the current preliminary roles and planned hardware.
+- Updated the Wiki Design page to reflect the current architecture and the decision to use a dedicated multi-NIC firewall appliance.
+- The next design task is Issue #7, which will define the preliminary IP addressing, VLAN structure, network segmentation, and trust boundaries.
+
 ### September 25, 2026
 - Defined the managed PoE switch requirements for MAGI.
 - Identified required features including IEEE 802.1Q VLAN support, Gigabit Ethernet, managed configuration, trunking, port-based VLAN assignment, PoE capability, and room for future expansion.

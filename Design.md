@@ -15,26 +15,27 @@ implementation decisions.
 
 ## Preliminary Machine Roles
 
-The following role assignments are initial design decisions based on the
-hardware inventory completed during Milestone 1. These roles are not final
-and may change as the firewall platform, network architecture, and service
-requirements are further defined.
+The following role assignments are based on the hardware inventory and the
+initial MAGI architecture developed during Milestone 1. These roles remain
+preliminary and may continue to evolve as implementation and testing begin.
 
 ### MELCHIOR
 
-**Preliminary Role:** Network/security appliance candidate
+**Preliminary Role:** Network security / sensor node
 
-MELCHIOR has the smallest storage capacity of the three OptiPlex systems,
-which makes it a reasonable candidate for a focused infrastructure or network
-security role rather than a heavier virtualization workload.
+MELCHIOR has the smallest storage capacity of the three OptiPlex systems and
+is planned for a focused network security role rather than general
+virtualization.
 
-This role is still preliminary because the system currently has only one
-onboard Ethernet port, so the final firewall or routing design has not yet
-been determined.
+The initial design considered MELCHIOR as a possible firewall system. However,
+each OptiPlex has only one onboard Ethernet interface. The current architecture
+instead uses a dedicated multi-NIC firewall appliance, which allows MELCHIOR
+to remain available for security monitoring, packet capture, traffic analysis,
+and other network-security functions.
 
 ### BALTHASAR
 
-**Preliminary Role:** Primary virtualization host
+**Preliminary Role:** Primary Proxmox virtualization host
 
 BALTHASAR has 16 GB of memory and both SATA and M.2 storage available, giving
 it flexibility for hosting multiple infrastructure virtual machines.
@@ -44,34 +45,61 @@ addressed before the system is placed into regular service.
 
 ### CASPER
 
-**Preliminary Role:** Secondary virtualization / security-services host
+**Preliminary Role:** Secondary Proxmox virtualization / security-services host
 
 CASPER has similar processor, memory, and storage capabilities to BALTHASAR
-and is suitable for additional virtual machines or dedicated security
-services.
+and is planned to provide additional virtualization capacity and support
+security-related services.
 
-Its exact workload will be determined after the virtualization and monitoring
-architecture are designed.
+Its exact workloads will be determined as the infrastructure and monitoring
+architecture are implemented.
 
 ### DOGMA
 
-**Preliminary Role:** Lightweight utility or management node
+**Preliminary Role:** Dedicated management and monitoring node
 
-DOGMA is a 10ZiG thin client and appears better suited to a lightweight,
-dedicated infrastructure function than to heavy virtualization workloads.
+DOGMA is a 10ZiG thin client and is planned for lightweight administrative
+and monitoring functions rather than heavy virtualization.
 
-Its final role remains open because several internal hardware specifications
-could not be verified due to the password-protected UEFI Setup Utility.
+Possible responsibilities include secure administrative access, lightweight
+dashboards, SNMP monitoring, health checks, and small administrative or
+automation scripts.
 
-### Raspberry Pi
+Several internal hardware specifications remain unverified because the UEFI
+Setup Utility is password-protected.
 
-**Preliminary Role:** Dedicated Pi-hole / DNS filtering system
+### ADAM
 
-The planned Raspberry Pi will provide a small, dedicated platform for network
-DNS filtering using Pi-hole.
+**Preliminary Role:** Primary Pi-hole / DNS node
 
-Keeping this service on separate physical hardware reduces its dependence on
+ADAM is a planned Raspberry Pi 5 that will provide primary Pi-hole and DNS
+services for the MAGI environment.
+
+Keeping DNS filtering on dedicated physical hardware reduces dependence on
 the main virtualization hosts.
+
+### LILITH
+
+**Preliminary Role:** Secondary Pi-hole / DNS node
+
+LILITH is a second planned Raspberry Pi 5 that will provide redundant Pi-hole
+and DNS services.
+
+The secondary system is intended to maintain DNS availability if ADAM is
+offline for maintenance or becomes unavailable.
+
+### GEHIRN
+
+**Preliminary Role:** Future GPU / AI node
+
+GEHIRN is a planned GPU workstation that will reuse an NVIDIA RTX 3080 Ti.
+
+The node is intended to support local AI-assisted security and administrative
+tasks such as alert summarization, log analysis, reporting, and investigation
+assistance.
+
+AI functionality will initially remain advisory, with significant security or
+infrastructure changes requiring administrator approval.
 
 ## Firewall Platform Comparison
 
@@ -116,20 +144,52 @@ Both pfSense and OPNsense satisfy the major functional requirements currently
 identified for MAGI. Both can provide VLAN segmentation, VPN connectivity,
 firewall rules, and IDS/IPS capabilities.
 
-The primary hardware concern is not processor, memory, or storage capacity.
-The current OptiPlex systems have only one onboard Ethernet interface, so the
-final firewall design must determine whether an additional network interface
-will be installed or whether VLAN trunking will be used.
+The initial design considered using one of the Dell OptiPlex systems as the
+firewall. However, each OptiPlex currently has only one onboard Ethernet
+interface. A single-interface VLAN trunk design would be possible, but it
+would make the firewall more dependent on switch configuration and would place
+WAN and LAN traffic on the same physical interface.
+
+The current architecture therefore uses a dedicated multi-NIC firewall
+appliance with separate physical WAN and LAN interfaces.
 
 ### Preliminary Decision
 
-The final firewall platform selection is deferred until the managed switch
-requirements and initial MAGI network architecture are defined.
+MAGI will use a dedicated multi-NIC firewall appliance rather than assigning
+one of the existing OptiPlex systems to the firewall role.
 
-At this stage, both pfSense and OPNsense remain viable candidates. The final
-decision will consider the physical interface design, VLAN architecture,
-management workflow, and the requirements identified during the next design
-steps.
+The firewall platform itself has not yet been selected. Both pfSense and
+OPNsense remain viable candidates, and the final platform decision will be
+made when the firewall hardware is selected and implementation begins.
+
+## Initial MAGI Architecture
+
+The initial architecture was completed during Milestone 1.
+
+The planned physical flow is:
+
+Internet → ISP Gateway → Dedicated Firewall Appliance → Managed PoE Switch
+
+The ISP gateway will use bridge or IP passthrough mode where supported so that
+the MAGI firewall can perform the primary routing and firewall functions.
+
+The managed PoE switch will act as the central connection point for:
+
+- MELCHIOR — Network security / sensor node
+- BALTHASAR — Primary Proxmox virtualization host
+- CASPER — Secondary Proxmox / security-services host
+- DOGMA — Management and monitoring node
+- ADAM — Primary Pi-hole / DNS
+- LILITH — Secondary Pi-hole / DNS
+- Wi-Fi access point
+- GEHIRN — Future GPU / AI node
+
+The current third-party router may be reused as a wireless access point by
+placing it into AP mode. A dedicated PoE wireless access point may be added
+later.
+
+Detailed VLAN assignments, IP addressing, and trust boundaries are intentionally
+deferred to the next design task.
 
 ## Managed PoE Switch Requirements
 
@@ -181,14 +241,18 @@ performed after the architecture and VLAN requirements are further defined.
 
 Future entries will record decisions such as:
 
-- Refining hardware roles as the architecture develops
-- Firewall platform selection
+- Preliminary IP addressing and VLAN design
+- Firewall platform and appliance selection
 - Managed switch model selection
-- Network segmentation and VLAN design
 - Virtualization architecture
+- Infrastructure service placement
 - Security monitoring architecture
 - Remote administration design
+- Adversary simulation and detection-testing strategy
 - Automation strategy
+- Local AI integration
 
-Rejected alternatives and the reasons they were not selected will also be
-recorded here.
+Existing hardware roles and architectural decisions may also be refined as
+implementation and testing provide additional information.
+
+Rejected alternatives and the reasons they were not selected will also be recorded here.
