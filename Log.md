@@ -3,6 +3,17 @@
 This page records dated progress on the MAGI Infrastructure project, including
 what was worked on, what happened, and decisions that were made.
 
+### October 3, 2026
+
+- Updated the MAGI architecture to use MELCHIOR as the firewall/router with a
+  router-on-a-stick design through the TP-Link Omada SG2210P.
+- Updated the hardware inventory to reflect the acquired Raspberry Pi 5 systems,
+  SG2210P managed PoE+ switch, and current Raspberry Pi accessories.
+- Completed Issue #7 and finalized the preliminary IP and VLAN design.
+- Defined management, infrastructure, client, pentest, WAN-transit, and parking
+  VLANs, with AI and IoT VLANs reserved for future use.
+- Completed the initial MAGI architecture and network-planning phase.
+
 ### September 27, 2026
 
 - Completed Issue #6 and merged the initial MAGI architecture into `main`.
