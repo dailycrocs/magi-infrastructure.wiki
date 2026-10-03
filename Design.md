@@ -21,17 +21,27 @@ preliminary and may continue to evolve as implementation and testing begin.
 
 ### MELCHIOR
 
-**Preliminary Role:** Network security / sensor node
+**Preliminary Role:** MAGI firewall / router
 
-MELCHIOR has the smallest storage capacity of the three OptiPlex systems and
-is planned for a focused network security role rather than general
-virtualization.
+MELCHIOR is planned to provide the primary firewall and routing functions for
+the MAGI environment.
 
-The initial design considered MELCHIOR as a possible firewall system. However,
-each OptiPlex has only one onboard Ethernet interface. The current architecture
-instead uses a dedicated multi-NIC firewall appliance, which allows MELCHIOR
-to remain available for security monitoring, packet capture, traffic analysis,
-and other network-security functions.
+The system was selected for this role because it has the smallest storage
+capacity of the three OptiPlex systems, allowing BALTHASAR and CASPER to retain
+their larger storage configurations for virtualization workloads.
+
+MELCHIOR has only one onboard Ethernet interface. Because an additional
+physical network adapter is not currently planned, the firewall will use a
+router-on-a-stick design with the managed switch.
+
+The Ethernet connection between MELCHIOR and the managed switch will operate
+as a VLAN trunk. The trunk will carry the WAN-side network and the internal
+MAGI VLANs as separate logical interfaces.
+
+The managed switch will keep those networks logically separated, while the
+firewall will control routing and traffic between them.
+
+The final firewall platform will be either pfSense or OPNsense.
 
 ### BALTHASAR
 
@@ -72,21 +82,27 @@ Setup Utility is password-protected.
 
 **Preliminary Role:** Primary Pi-hole / DNS node
 
-ADAM is a planned Raspberry Pi 5 that will provide primary Pi-hole and DNS
-services for the MAGI environment.
+ADAM is an acquired Raspberry Pi 5 with 16 GB of memory and an Active Cooler.
 
-Keeping DNS filtering on dedicated physical hardware reduces dependence on
-the main virtualization hosts.
+The system is planned to provide primary Pi-hole and DNS services for MAGI.
+
+A combined PoE+ / NVMe HAT is planned so that ADAM can receive network
+connectivity and power through the managed PoE+ switch while retaining the
+option to add NVMe storage later.
+
+ADAM can initially operate using microSD storage without an NVMe drive.
 
 ### LILITH
 
 **Preliminary Role:** Secondary Pi-hole / DNS node
 
-LILITH is a second planned Raspberry Pi 5 that will provide redundant Pi-hole
-and DNS services.
+LILITH is an acquired Raspberry Pi 5 with 16 GB of memory and an Active Cooler.
 
-The secondary system is intended to maintain DNS availability if ADAM is
-offline for maintenance or becomes unavailable.
+The system is planned to provide redundant Pi-hole and DNS services so that
+DNS remains available when ADAM is offline or undergoing maintenance.
+
+Like ADAM, LILITH is planned to use a combined PoE+ / NVMe HAT for power over
+Ethernet and optional future NVMe storage.
 
 ### GEHIRN
 
@@ -144,115 +160,307 @@ Both pfSense and OPNsense satisfy the major functional requirements currently
 identified for MAGI. Both can provide VLAN segmentation, VPN connectivity,
 firewall rules, and IDS/IPS capabilities.
 
-The initial design considered using one of the Dell OptiPlex systems as the
-firewall. However, each OptiPlex currently has only one onboard Ethernet
-interface. A single-interface VLAN trunk design would be possible, but it
-would make the firewall more dependent on switch configuration and would place
-WAN and LAN traffic on the same physical interface.
+The original architecture considered using a dedicated multi-NIC firewall
+appliance so that WAN and LAN traffic could use separate physical interfaces.
 
-The current architecture therefore uses a dedicated multi-NIC firewall
-appliance with separate physical WAN and LAN interfaces.
+The current hardware plan instead assigns MELCHIOR to the firewall role.
+Because MELCHIOR has only one onboard Ethernet interface, MAGI will use a
+router-on-a-stick architecture.
+
+A managed-switch port connected to MELCHIOR will operate as a VLAN trunk.
+Separate VLANs will carry the WAN-side connection and internal MAGI networks
+over the same physical Ethernet interface.
+
+This design reduces the need for additional hardware but makes correct VLAN
+configuration and switch security especially important.
 
 ### Preliminary Decision
 
-MAGI will use a dedicated multi-NIC firewall appliance rather than assigning
-one of the existing OptiPlex systems to the firewall role.
+MELCHIOR will serve as the MAGI firewall/router using its existing onboard
+Ethernet interface and VLAN trunking through the managed switch.
 
-The firewall platform itself has not yet been selected. Both pfSense and
-OPNsense remain viable candidates, and the final platform decision will be
-made when the firewall hardware is selected and implementation begins.
+The final firewall platform has not yet been selected. Both pfSense and
+OPNsense remain viable candidates.
+
+The exact WAN VLAN, internal VLANs, IP addressing, and trust boundaries will
+be defined during the preliminary IP and VLAN design.
 
 ## Initial MAGI Architecture
 
-The initial architecture was completed during Milestone 1.
+The initial MAGI architecture has been revised to reflect the finalized
+hardware plan.
 
-The planned physical flow is:
+The primary physical network components are:
 
-Internet → ISP Gateway → Dedicated Firewall Appliance → Managed PoE Switch
+- ISP gateway
+- TP-Link Omada SG2210P managed PoE+ switch
+- MELCHIOR acting as the firewall/router
+- BALTHASAR and CASPER as Proxmox virtualization hosts
+- DOGMA as the management and monitoring node
+- ADAM and LILITH as redundant Pi-hole / DNS systems
+- GEHIRN as a future GPU / AI node
 
-The ISP gateway will use bridge or IP passthrough mode where supported so that
-the MAGI firewall can perform the primary routing and firewall functions.
+Because MELCHIOR has only one physical Ethernet interface, the network will use
+a router-on-a-stick design.
 
-The managed PoE switch will act as the central connection point for:
+The ISP gateway will connect to a switch port assigned to a dedicated WAN-side
+network. MELCHIOR will connect to the SG2210P through a VLAN trunk carrying the
+WAN-side network and the internal MAGI VLANs.
 
-- MELCHIOR — Network security / sensor node
-- BALTHASAR — Primary Proxmox virtualization host
-- CASPER — Secondary Proxmox / security-services host
-- DOGMA — Management and monitoring node
-- ADAM — Primary Pi-hole / DNS
-- LILITH — Secondary Pi-hole / DNS
-- Wi-Fi access point
-- GEHIRN — Future GPU / AI node
+Traffic between the Internet-facing network and MAGI's internal networks must
+therefore pass through the firewall's logical interfaces even though the
+networks share the same physical switch.
 
-The current third-party router may be reused as a wireless access point by
-placing it into AP mode. A dedicated PoE wireless access point may be added
-later.
+The SG2210P will also provide physical connectivity for the remaining MAGI
+systems and PoE+ power for compatible devices.
 
-Detailed VLAN assignments, IP addressing, and trust boundaries are intentionally
-deferred to the next design task.
+Exact VLAN IDs, private IPv4 subnets, gateway addresses, device assignments,
+and trust boundaries are intentionally deferred to the preliminary IP and VLAN
+design.
 
-## Managed PoE Switch Requirements
+## Managed PoE Switch
 
-MAGI requires a managed Ethernet switch that can support network segmentation,
-future expansion, and powered network devices while remaining practical for a
-small homelab environment.
+### Selected Switch
 
-### Required Features
+The managed switch selected for MAGI is the TP-Link Omada SG2210P.
 
-The managed switch should support:
+The switch has been acquired and will act as the central physical network
+connection point for the environment.
+
+It will support the VLAN trunk used by MELCHIOR, VLAN assignment for MAGI
+systems, PoE+ power for compatible devices such as ADAM and LILITH, network
+monitoring, and future port-mirroring or security-monitoring requirements.
+
+Exact port assignments and VLAN configuration will be documented during the
+network design and implementation phases.
+
+### MAGI Switch Requirements
+
+The selected managed switch needs to support:
 
 - IEEE 802.1Q VLAN tagging
-- Managed configuration through a web interface or similar management method
-- Gigabit Ethernet on access ports
-- Trunk ports for carrying multiple VLANs between network devices
+- Managed configuration through a web interface or centralized controller
+- Gigabit Ethernet access ports
+- VLAN trunks carrying multiple networks
 - Port-based VLAN assignment
-- PoE capability for devices such as cameras or other powered endpoints
-- Enough ports for the current MAGI systems with room for future expansion
+- PoE+ for compatible powered devices
 - Port status and traffic monitoring
-- Reliable operation in a small homelab environment
-- Front-facing Ethernet ports for easier physical access and cable management
-- Compatibility with the planned Raspberry Pi and other MAGI infrastructure
+- Port mirroring for security monitoring and IDS testing
+- SNMP or similar monitoring capabilities
+- Enough ports for the current MAGI environment with room for expansion
 
-### Preferred Features
+The SG2210P satisfies the primary switching requirements identified for the
+current MAGI design.
 
-The following features are preferred but are not currently required:
+### Role in the MAGI Network
 
-- PoE+ support
-- At least 8 managed Ethernet ports
-- More than 8 ports if cost remains reasonable
-- Fanless or low-noise operation
-- Link aggregation support
-- Port mirroring for future monitoring and IDS testing
-- SNMP support for centralized monitoring
+The SG2210P will perform more than basic physical Ethernet switching.
 
-### Current Design Considerations
+It will provide the VLAN infrastructure required to separate MAGI systems
+according to their purpose and trust level.
 
-The switch will play an important role in MAGI's network segmentation design.
-It will need to support VLAN trunks between the firewall, virtualization
-systems, and other infrastructure devices.
+The switch will also provide the trunk used by MELCHIOR's router-on-a-stick
+configuration.
 
-PoE support is included to allow future powered devices, such as network
-cameras, to be added without requiring separate power adapters.
+Individual switch ports can later be assigned to the appropriate MAGI VLANs
+based on the device connected to each port.
 
-The exact switch model has not yet been selected. Product selection will be
-performed after the architecture and VLAN requirements are further defined.
+Virtualization hosts may require trunk connections so that virtual machines
+belonging to different VLANs can use the same physical Proxmox Ethernet
+interface.
+
+The exact switch-port design will be developed after the preliminary IP and
+VLAN structure is finalized.
+
+## Raspberry Pi Power and Storage Design
+
+ADAM and LILITH are planned to use combined PoE+ / NVMe HATs.
+
+PoE+ will allow each Raspberry Pi to receive electrical power through its
+Ethernet connection to the SG2210P, reducing the number of separate power
+cables required in the rack.
+
+The combined HATs will also provide the option to add NVMe storage.
+
+NVMe storage is not required for the initial Pi-hole and DNS deployment.
+ADAM and LILITH can initially boot from microSD cards, while NVMe drives can
+be added later if their responsibilities expand to include additional
+services, logs, containers, backups, or monitoring data.
+
+Two separate Raspberry Pi M.2 HAT+ boards were acquired earlier but are no
+longer planned for the final ADAM and LILITH configuration. They will be
+retained as spare hardware or for possible future Raspberry Pi expansion.
+
+## Virtualization Design Direction
+
+BALTHASAR and CASPER will provide the primary virtualization capacity for
+MAGI using Proxmox VE.
+
+BALTHASAR is currently planned as the primary virtualization host, while
+CASPER will provide additional capacity and support security-related
+infrastructure.
+
+Virtual machines hosted on these systems may include infrastructure,
+directory, monitoring, logging, security, testing, or administrative services.
+
+The Proxmox hosts will use virtual network bridges to connect virtual machines
+to the physical MAGI network.
+
+As VLANs are introduced, selected Proxmox connections may operate as VLAN
+trunks so virtual machines can be assigned to different logical network
+segments without requiring a separate physical Ethernet interface for every
+network.
+
+Exact virtual machine placement and Proxmox network configuration will be
+documented during the virtualization and infrastructure implementation phase.
+
+## Management and Monitoring Design Direction
+
+DOGMA will provide a lightweight centralized point for management and
+monitoring.
+
+Potential responsibilities include:
+
+- Secure administrative access
+- SSH administration
+- Network and system health checks
+- SNMP monitoring
+- Lightweight dashboards
+- Small administrative scripts
+- Automation support
+
+DOGMA is not currently intended to host resource-intensive security platforms.
+
+Larger monitoring or SIEM workloads will instead be placed on systems with
+greater CPU, memory, and storage capacity, such as virtual machines hosted on
+BALTHASAR or CASPER.
+
+## Security Monitoring Direction
+
+MAGI is intended to centralize security information from multiple systems.
+
+Future monitoring may include:
+
+- Firewall events
+- Authentication events
+- Windows security events
+- Linux system logs
+- Proxmox events
+- Network monitoring information
+- IDS/IPS alerts
+- DNS activity
+- Security-testing activity
+
+A SIEM platform such as Wazuh or another suitable monitoring platform may be
+deployed within the virtualized infrastructure.
+
+Port mirroring on the managed switch may also be used later to provide network
+traffic visibility to a dedicated monitoring or sensor system.
+
+The exact monitoring architecture will be determined after the core network
+and virtualization environment are operational.
+
+## Remote Administration Direction
+
+MAGI will require secure remote administrative access.
+
+Remote management should avoid exposing internal management interfaces
+directly to the public Internet.
+
+A VPN-based design is currently preferred so that administrators can
+authenticate to the MAGI firewall before accessing internal management
+systems.
+
+The final remote-access design will be developed after the firewall platform
+and VLAN structure are finalized.
+
+## Adversary Simulation and Testing
+
+MAGI will include an isolated environment for controlled security testing and
+adversary simulation.
+
+Testing systems should remain separated from management and unrelated
+infrastructure networks.
+
+The purpose of these simulations will be to generate controlled suspicious or
+malicious activity so that MAGI's monitoring, logging, and detection systems
+can be evaluated.
+
+The testing environment may later include penetration-testing virtual machines,
+intentionally vulnerable targets, or other controlled systems.
+
+Firewall rules and VLAN boundaries will be used to limit the testing
+environment's access to the rest of MAGI.
+
+## Automation Direction
+
+Automation will be introduced gradually after the core infrastructure is
+stable.
+
+Potential automation technologies include:
+
+- Python
+- Bash
+- PowerShell
+- APIs provided by MAGI services
+
+Automation may be used for tasks such as:
+
+- Health checks
+- Configuration validation
+- Log collection
+- Report generation
+- Backup tasks
+- Service checks
+- Administrative maintenance
+- Security monitoring support
+
+Automation should reduce repetitive work without removing necessary
+administrator review or control.
+
+## Local AI Direction
+
+GEHIRN is planned as a future local GPU and AI node.
+
+The system is expected to reuse an NVIDIA RTX 3080 Ti and may provide local AI
+services for MAGI.
+
+Possible uses include:
+
+- Security alert summarization
+- Log analysis
+- Event correlation assistance
+- Investigation recommendations
+- Incident-report drafting
+- Administrative assistance
+- Analysis of monitoring data
+
+Initial AI integration will remain advisory.
+
+AI systems will not initially be given unrestricted authority to automatically
+change firewall rules, block systems, modify critical infrastructure, or
+perform destructive actions.
+
+Human approval will remain required for significant security and
+infrastructure changes.
 
 ## Decisions To Be Documented
 
 Future entries will record decisions such as:
 
 - Preliminary IP addressing and VLAN design
-- Firewall platform and appliance selection
-- Managed switch model selection
-- Virtualization architecture
-- Infrastructure service placement
-- Security monitoring architecture
+- pfSense or OPNsense platform selection
+- Router-on-a-stick VLAN and switch-port configuration
+- Proxmox network configuration
+- Virtual machine and infrastructure service placement
+- Security monitoring and SIEM architecture
 - Remote administration design
 - Adversary simulation and detection-testing strategy
 - Automation strategy
 - Local AI integration
 
-Existing hardware roles and architectural decisions may also be refined as
-implementation and testing provide additional information.
+Existing hardware roles and architectural decisions may continue to be refined
+as implementation and testing provide additional information.
 
-Rejected alternatives and the reasons they were not selected will also be recorded here.
+Rejected alternatives and the reasons they were not selected will also be
+recorded here.
