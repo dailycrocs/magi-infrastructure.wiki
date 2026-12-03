@@ -21,10 +21,10 @@ preliminary and may continue to evolve as implementation and testing begin.
 
 ### MELCHIOR
 
-**Preliminary Role:** MAGI firewall / router
+**Role:** MAGI firewall / router
 
-MELCHIOR is planned to provide the primary firewall and routing functions for
-the MAGI environment.
+MELCHIOR provides the primary firewall and routing functions for the MAGI
+environment.
 
 The system was selected for this role because it has the smallest storage
 capacity of the three OptiPlex systems, allowing BALTHASAR and CASPER to retain
@@ -34,18 +34,31 @@ MELCHIOR has only one onboard Ethernet interface. Because an additional
 physical network adapter is not currently planned, the firewall will use a
 router-on-a-stick design with the managed switch.
 
-The Ethernet connection between MELCHIOR and the managed switch will operate
-as a VLAN trunk. The trunk will carry the WAN-side network and the internal
-MAGI VLANs as separate logical interfaces.
+In the planned design, the Ethernet connection between MELCHIOR and the
+managed switch operates as a VLAN trunk. The trunk carries the WAN-side
+network and the internal MAGI VLANs as separate logical interfaces. The
+managed switch keeps those networks logically separated, while the firewall
+controls routing and traffic between them.
 
-The managed switch will keep those networks logically separated, while the
-firewall will control routing and traffic between them.
+**Completed:** OPNsense was selected as the firewall platform and installed on
+MELCHIOR (OPNsense 26.7 on ZFS) under Issue #14. The single onboard interface
+is detected as `re0`.
 
-The final firewall platform will be either pfSense or OPNsense.
+**Storage limitation:** MELCHIOR uses a single-disk ZFS stripe. It provides
+ZFS filesystem integrity features, such as checksums and copy-on-write, but no
+disk redundancy or protection against physical SSD failure. Recovery from SSD
+failure depends on reinstalling OPNsense and restoring a configuration backup
+stored outside MELCHIOR. See `docs/network/melchior-opnsense-install.md` in the
+main repository.
+
+**Not yet verified:** the router-on-a-stick trunk, VLAN interfaces, and
+switch configuration. The administrator has reported additional
+configuration under Issue #15, which has not yet been documented or verified
+in the repository.
 
 ### BALTHASAR
 
-**Preliminary Role:** Primary Proxmox virtualization host
+**Role:** Primary Proxmox virtualization host
 
 BALTHASAR has 16 GB of memory and both SATA and M.2 storage available, giving
 it flexibility for hosting multiple infrastructure virtual machines.
@@ -174,16 +187,35 @@ over the same physical Ethernet interface.
 This design reduces the need for additional hardware but makes correct VLAN
 configuration and switch security especially important.
 
-### Preliminary Decision
+### Decision
 
-MELCHIOR will serve as the MAGI firewall/router using its existing onboard
-Ethernet interface and VLAN trunking through the managed switch.
+MELCHIOR serves as the MAGI firewall/router using its onboard Ethernet
+interface and VLAN trunking through the managed switch.
 
-The final firewall platform has not yet been selected. Both pfSense and
-OPNsense remain viable candidates.
+**OPNsense Community Edition** was selected as the firewall platform
+(Issue #14). Reasons:
 
-The exact WAN VLAN, internal VLANs, IP addressing, and trust boundaries will
-be defined during the preliminary IP and VLAN design.
+- Its built-in API supports MAGI's long-term automation and reporting goals.
+- Major upgrades are free and online on MELCHIOR's third-party hardware,
+  reducing maintenance for a single administrator.
+- WireGuard and Suricata are included without additional packages.
+- Its open-source licensing model has been stable.
+
+**Rejected alternative: pfSense.** pfSense met the functional requirements
+and has a larger body of third-party guides. It was not selected because its
+edition and upgrade model was changing at the time of the decision. On
+third-party amd64 hardware such as MELCHIOR, pfSense major upgrades after
+release 26.10 require a reinstall with configuration restore unless a
+subscription is purchased. Netgate appliances include online upgrades, but
+that exception does not apply to MAGI's hardware.
+
+Trade-off accepted: fewer third-party guides than pfSense. The official
+OPNsense documentation is the primary reference.
+
+The full comparison is in `docs/network/firewall-platform.md` and the
+installation record is in `docs/network/melchior-opnsense-install.md` in the
+main repository. VLAN IDs, addressing, and trust boundaries are defined in
+`docs/network/ip-vlan-plan.md`.
 
 ## Initial MAGI Architecture
 
@@ -314,6 +346,38 @@ network.
 Exact virtual machine placement and Proxmox network configuration will be
 documented during the virtualization and infrastructure implementation phase.
 
+### BALTHASAR Proxmox Installation and Storage
+
+**Completed (administrator-observed):** the administrator installed Proxmox
+VE 9.3.1 on BALTHASAR and observed the following at the physical console:
+
+- Proxmox VE installed onto the 250 GB SATA SSD using ext4.
+- Hostname `balthasar`, management address `10.10.10.11/24`.
+- Physical interface `nic0` and Linux bridge `vmbr0` both UP.
+- Ethernet connected to the SG2210P.
+- MELCHIOR (`10.10.10.1`) reachable by ping: 4 packets transmitted,
+  4 received, 0% packet loss.
+
+These results were observed by the administrator. They have not been
+verified by an agent.
+
+**Planned storage design (approved):**
+
+- Proxmox VE on the 250 GB SATA SSD using ext4 with LVM-thin.
+- The 256 GB M.2 NVMe SSD reserved for virtual machine and container storage.
+
+**Not yet verified:**
+
+- The LVM-thin layout on the SATA SSD.
+- Configuration of the 256 GB M.2 NVMe SSD as VM and container storage.
+- The Proxmox web interface, SSH access, and Internet connectivity.
+
+Documentation and baseline verification are tracked in Issue #19.
+
+BALTHASAR is the first virtualization host to be deployed. CASPER will be
+integrated when its power adapter becomes available; initial deployment does
+not depend on it.
+
 ## Management and Monitoring Design Direction
 
 DOGMA will provide a lightweight centralized point for management and
@@ -418,6 +482,32 @@ Automation may be used for tasks such as:
 Automation should reduce repetitive work without removing necessary
 administrator review or control.
 
+### Ansible
+
+Ansible is the preferred method for reproducible MAGI configuration.
+
+- Ansible content will live in a top-level `ansible/` directory in the main
+  repository.
+- The administrator's WSL Ubuntu environment will act as the temporary
+  Ansible control node. DOGMA may take over this role after its hardware
+  assessment.
+- Playbooks are run in check mode with diffs first. Check mode does not
+  replace configuration backups, rollback procedures, or administrator
+  approval.
+- Secrets are kept in `ansible-vault` or outside the repository, and diff and
+  log output is suppressed for secret-bearing tasks.
+- Automatic upgrades are not configured on Proxmox hosts.
+
+### Agent-Assisted Work
+
+AI coding agents assist with implementation under the rules in `AGENTS.md`
+and `CLAUDE.md`. Every change goes through an issue, a branch, and a
+pull request that the administrator reviews and merges. Infrastructure
+changes, destructive operations, and security-sensitive actions require
+explicit administrator approval. Configuration is tracked as Documented,
+Planned, or Verified live, and only verified results are recorded as
+complete.
+
 ## Local AI Direction
 
 GEHIRN is planned as a future local GPU and AI node.
@@ -448,9 +538,7 @@ infrastructure changes.
 
 Future entries will record decisions such as:
 
-- Preliminary IP addressing and VLAN design
-- pfSense or OPNsense platform selection
-- Router-on-a-stick VLAN and switch-port configuration
+- Router-on-a-stick VLAN and switch-port configuration (as built)
 - Proxmox network configuration
 - Virtual machine and infrastructure service placement
 - Security monitoring and SIEM architecture

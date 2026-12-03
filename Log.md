@@ -3,6 +3,51 @@
 This page records dated progress on the MAGI Infrastructure project, including
 what was worked on, what happened, and decisions that were made.
 
+### December 2, 2026
+
+- Completed Issue #16 and merged Pull Request #17, adding `CLAUDE.md` and
+  extending `AGENTS.md` with pull-request, wiki, and Ansible conventions.
+- Documented Monitoring, Automation, Governance, and Isolation as project
+  objectives. The MAGI acronym remains Modular Automated Grid Infrastructure.
+- Adopted GitHub pull requests with administrator review for all merges.
+- Approved the BALTHASAR storage plan: Proxmox VE on the 250 GB SATA SSD
+  (ext4 with LVM-thin) and the 256 GB M.2 NVMe SSD for VM and container
+  storage.
+- The administrator installed Proxmox VE 9.3.1 on BALTHASAR onto the 250 GB
+  SATA SSD using ext4. At the physical console, the administrator observed
+  hostname `balthasar`, management address `10.10.10.11/24`, `nic0` and
+  `vmbr0` UP, an Ethernet connection to the SG2210P, and a successful ping to
+  MELCHIOR at `10.10.10.1` (4/4 packets, 0% loss). Not yet verified: the
+  LVM-thin layout, configuration of the M.2 NVMe SSD, the web interface, SSH,
+  and Internet connectivity. Documentation and baseline verification are
+  tracked in Issue #19.
+- Closed the Scope, Research, Architecture milestone and created the
+  Evaluation & Final Research milestone.
+- Chose the WSL Ubuntu environment as the temporary Ansible control node and
+  a dedicated, passphrase-protected SSH key for infrastructure administration.
+- Reconciled the Issue #14 documentation with the actual installation. After
+  administrator review and corrections, Pull Request #18 was merged into
+  `main` (merge commit `74a827f`).
+- The administrator reported additional MELCHIOR and SG2210P configuration
+  under Issue #15. It has not yet been documented or verified in the
+  repository.
+
+### November 27–28, 2026
+
+- Completed Issue #14. Compared pfSense and OPNsense and selected OPNsense
+  Community Edition for MELCHIOR.
+- The administrator verified the OPNsense 26.7 installer image checksum and
+  confirmed in live mode that MELCHIOR's interface (`re0`) and PNY CS900 SSD
+  were detected.
+- The administrator installed OPNsense 26.7 on a single-disk ZFS stripe,
+  erasing the previous Proxmox VE installation.
+- The administrator confirmed that MELCHIOR boots from the SSD, serves DHCP on
+  the default LAN `192.168.1.1/24`, and that the web interface login works
+  from a directly connected laptop.
+- BIOS settings, a configuration backup, and power-loss restart were not
+  recorded. See `docs/network/melchior-opnsense-install.md`.
+- Deferred the setup wizard, VLANs, and firewall policy to Issue #15.
+
 ### October 3, 2026
 
 - Updated the MAGI architecture to use MELCHIOR as the firewall/router with a
